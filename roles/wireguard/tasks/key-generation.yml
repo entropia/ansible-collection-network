@@ -42,8 +42,9 @@
   register: wg_generated_pubkey_present
 
 - name: Generate public key for {{ item.iface_name }}
-  ansible.builtin.shell: |
-    echo -n "{{ wg_generated_privkey.stdout }}" | wg pubkey
+  ansible.builtin.command:
+    cmd: wg pubkey
+    stdin: "{{ wg_generated_privkey.stdout }}"
   register: wg_generated_pubkey
   changed_when: false
 

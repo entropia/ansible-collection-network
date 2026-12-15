@@ -1,6 +1,6 @@
 ---
 - name: Install yggdrasil
-  aur:
+  entropia.network.aur:
     name: yggdrasil
     upgrade: false
   register: task_result
