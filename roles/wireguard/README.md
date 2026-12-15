@@ -1,4 +1,4 @@
-# `famedly.network.wireguard` ansible role
+# `entropia.network.wireguard` ansible role
 
 This ansible role can be used to set up [wireguard](https://www.wireguard.com/)
 on multiple ansible hosts to create (for example) meshed VPN networks on them.
