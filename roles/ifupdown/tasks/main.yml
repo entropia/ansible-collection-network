@@ -4,6 +4,7 @@
   ansible.builtin.blockinfile:
     block: |+2
       {% for iface in ifupdown_file.ifaces %}
+      {% set addresses = [iface.addresses | default([])] | flatten %}
       {% if iface.auto | default(false) %}
       auto {{ iface.name }}
       {% endif %}
@@ -11,37 +12,35 @@
       allow-hotplug {{ iface.name }}
       {% endif %}
       iface {{ iface.name }} {{ iface.addr_family | default('inet') }} {{ iface.method }}
-      {% if ((iface.addresses | default([])) is iterable and (iface.addresses | default([])) is not string | ternary(iface.addresses | default([]), [ iface.addresses ])) | length > 0 %}
-              address {{ ((iface.addresses | default([])) is iterable and (iface.addresses | default([])) is not string | ternary(iface.addresses | default([]), [ iface.addresses ])) | first }}
+      {% if addresses %}
+              address {{ addresses | first }}
       {% endif %}
-      {% if ('gateway' in iface) and iface.gateway | default(false)  %}
-              gateway {{ gateway }}
+      {% if iface.gateway | default(false) %}
+              gateway {{ iface.gateway }}
       {% endif %}
-      {% for pre_up in ((iface.pre_up | default([])) is iterable and (iface.pre_up | default([])) is not string | ternary(iface.pre_up | default([]), [ iface.pre_up ])) %}
+      {% for pre_up in [iface.pre_up | default([])] | flatten %}
               pre-up {{ pre_up }}
       {% endfor %}
-      {% for up in ((iface.up | default([])) is iterable and (iface.up | default([])) is not string | ternary(iface.up | default([]), [ iface.up ])) %}
+      {% for up in [iface.up | default([])] | flatten %}
               up {{ up }}
       {% endfor %}
-      {% for post_up in ((iface.post_up | default([])) is iterable and (iface.post_up | default([])) is not string | ternary(iface.post_up | default([]), [ iface.post_up ])) %}
+      {% for post_up in [iface.post_up | default([])] | flatten %}
               post-up {{ post_up }}
       {% endfor %}
 
-      {% for pre_down in ((iface.pre_down | default([])) is iterable and (iface.pre_down | default([])) is not string | ternary(iface.pre_down | default([]), [ iface.pre_down ])) %}
+      {% for pre_down in [iface.pre_down | default([])] | flatten %}
               pre-down {{ pre_down }}
       {% endfor %}
-      {% for down in ((iface.down | default([])) is iterable and (iface.down | default([])) is not string | ternary(iface.down | default([]), [ iface.down ])) %}
+      {% for down in [iface.down | default([])] | flatten %}
               down {{ down }}
       {% endfor %}
-      {% for post_down in ((iface.post_down | default([])) is iterable and (iface.post_down | default([])) is not string | ternary(iface.post_down | default([]), [ iface.post_down ])) %}
+      {% for post_down in [iface.post_down | default([])] | flatten %}
               post-down {{ post_down }}
       {% endfor %}
-      {% if ((iface.addresses | default([])) is iterable and (iface.addresses | default([])) is not string | ternary(iface.addresses | default([]), [ iface.addresses ])) | length > 1 %}
-      {% for addr in ((iface.addresses | default([]) | list)[1:]) %}
+      {% for addr in addresses[1:] %}
       iface {{ iface.name }} {{ iface.addr_family | default('inet') }} {{ iface.method }}
               address {{ addr }}
       {% endfor %}
-      {% endif %}
       {% endfor %}
     path: "{{ ifupdown_confd_path }}{{ ifupdown_file.label }}"
     create: true
@@ -51,7 +50,7 @@
   loop: "{{ ifupdown_interfaces }}"
   loop_control:
     loop_var: ifupdown_file
-    label: "{{ ifupdown_file.label }} ({{ ifupdown_file.ifaces | map(attribute='name') | unique | join(',') }}"
+    label: "{{ ifupdown_file.label }} ({{ ifupdown_file.ifaces | map(attribute='name') | unique | join(',') }})"
 
 - name: Ensure networking.service directory is present
   ansible.builtin.file:
