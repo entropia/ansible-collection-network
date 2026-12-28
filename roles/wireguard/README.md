@@ -13,19 +13,19 @@ variable `wireguard_config_directory`, f. ex. (for two peers called `alice` and 
 
 ```yaml
 wireguard_config_directory:
-  alice.famedly.de:
+  alice.example.com:
     wg_net0:
       wg_pubkey: "<alice's public key of interface 'wg_net0'>"
       ip_addresses_cidr:
       - "<IP address with CIDR>"
-      peering_ip: "bob.famedly.de"
+      peering_ip: "bob.example.com"
       peering_port: 51820
-  bob.famedly.de:
+  bob.example.com:
     wg_net0:
       wg_pubkey: "<bob's public key of interface 'wg_net0'>"
       ip_addresses_cidr:
       - "<IP address with CIDR>"
-      peering_ip: "alice.famedly.de"
+      peering_ip: "alice.example.com"
       peering_port: 51820
 ```
 
